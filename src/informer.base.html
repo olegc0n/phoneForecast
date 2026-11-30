@@ -118,6 +118,34 @@ var app_log           = true;      //trace everything to logcat: adb logcat -s L
 	height: 100%;
 	overflow: visible;
 }
+/* GPU LAYERS FOR WHAT MOVES - this is what keeps the phone cool.
+ *
+ * Measured on the Moto (WebView Chrome 138, DevTools trace over adb): with
+ * everything in the page's own layers, each frame re-rasterised whole strips of
+ * the screen around whatever had moved - a cloud shifting a pixel redrew the
+ * clouds' gradients, the halo and the numbers' shadows behind it. The GPU thread
+ * was busy 540-650 ms of every second (clouds ~250, Lili ~170, the sock ~150,
+ * the rays ~70), all day.
+ *
+ * With will-change an SVG element gets a layer of its own, and a change to its
+ * transform or opacity is then only re-composited, never re-drawn: the GPU went
+ * to ~35 ms a second, the picture identical. What still redraws is what really
+ * changes shape (her blink and mouth, the sock's stripes when their width
+ * steps, the rings on the turf), and only within its own small layer.
+ *
+ * The rig owns every animated part's transform (rig.js) and every one has an
+ * id, hence g[id]. An older WebView without composited SVG ignores all this. */
+#cat_holder g[id],
+#sky_clouds > use,
+#sky_rays,
+#sky_sock g {
+	will-change: transform;
+}
+#sky_stars circle,
+#sky_turf_fx circle,
+.xm_lights {
+	will-change: opacity;
+}
 #cat_props {
 	position: absolute;
 	left: 0;

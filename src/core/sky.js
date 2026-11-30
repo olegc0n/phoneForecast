@@ -524,14 +524,19 @@ var Sky = (function () {
 		paintClouds(day);
 	}
 
+	/* Each stripe is a group with a layer of its own (will-change in the page's
+	 * CSS), so turning it is only re-composited. Its width is what forces a
+	 * redraw, and the gusts change it a little every frame - so it is written to
+	 * a tenth of a unit (about a device pixel): the stripes swing every frame
+	 * and are redrawn a few times a second, not twelve.                      */
 	function drawSock(tt, still) {
 		if (!sockG.length) return;
 		var s = sock(tt, wind, still), e = fx(SL + 0.18, 2);
 		for (var i = 0; i < SEG; i++) {
 			put(sockG[i], 'transform', 'translate(' + (i === 0 ? 0.7 : SL) + ',0) rotate(' + fx(s[i].rel, 1) + ')');
-			put(sockP[i], 'd', 'M0,' + fx(-s[i].a, 2) + ' L' + e + ',' + fx(-s[i].b, 2) +
-				' L' + e + ',' + fx(s[i].b, 2) + ' L0,' + fx(s[i].a, 2) + 'Z');
-			if (i === 0) put(sockMouth, 'ry', fx(s[i].a, 2));
+			put(sockP[i], 'd', 'M0,' + fx(-s[i].a, 1) + ' L' + e + ',' + fx(-s[i].b, 1) +
+				' L' + e + ',' + fx(s[i].b, 1) + ' L0,' + fx(s[i].a, 1) + 'Z');
+			if (i === 0) put(sockMouth, 'ry', fx(s[i].a, 1));
 		}
 	}
 

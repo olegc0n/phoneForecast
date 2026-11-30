@@ -363,6 +363,40 @@ preview, and the New Year scene with and without the room's tree.
 
 ---
 
+## Keeping the phone cool
+
+The phone is on all day, so what costs is what happens every frame. Measured on
+the Moto (WebView Chrome 138) with a DevTools trace, in overcast with Lili
+idling: the GPU thread was busy 540-650 ms of every second re-rasterising
+screen tiles - a cloud moving a pixel redrew whole strips around it, gradients,
+halo and the numbers' shadows included. By part: clouds ~250 ms/s, Lili ~170,
+the windsock ~150, the sun's rays ~70. The phone got warm.
+
+The fix is layers, not fewer frames. The page CSS gives `will-change` to
+everything that moves (`#cat_holder g[id]`, the cloud `<use>`s, `#sky_rays`,
+the sock's stripe groups; opacity for the stars, the frost glints and the
+tree's lights). A composited SVG element whose transform or opacity changes is
+re-composited, not redrawn: the GPU went to ~10 ms/s, and the app's total CPU
+(app process + WebView renderer) from about 1.3 cores to about 0.6. What still
+redraws is what changes shape, inside its own small layer: her blink and
+mouth, the turf's rings, and the sock's stripes - whose widths `drawSock()`
+writes to a tenth of a unit so they step a few times a second while the
+rotation moves every frame. An older WebView that cannot composite SVG children
+ignores the rule and draws as before.
+
+What is left is per-frame overhead on the renderer's main thread (~11 ms a
+frame, much of it combining ~60 layers). The sky (12 fps) and the cat's IDLE
+tier (8 fps) run on separate timers, so together they make about 20 frames a
+second; sharing frames would cut that to about 12.
+
+To measure again: add `WebView.setWebContentsDebuggingEnabled(true)` to
+`MainActivity.onCreate` for a local build only, `adb forward tcp:9555
+localabstract:webview_devtools_remote_<pid>`, and trace through the DevTools
+protocol (or chrome://inspect). Hide one part at a time with injected CSS to see
+what it costs. Never ship the debugging line.
+
+---
+
 ## Coordinates
 
 Stage-relative **percent**, everywhere. Not `vw`, not pixels.
