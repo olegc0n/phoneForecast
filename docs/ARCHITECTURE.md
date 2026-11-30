@@ -306,6 +306,63 @@ markup's ids.
 
 ---
 
+## The room at Christmas
+
+`src/cat/decor.js` puts a decorated tree in the bottom-left corner of her room
+from `cat_tree_from` to `cat_tree_to` (`'12-11'` .. `'01-08'`: two weeks before
+25 December to a week after New Year; `'MM-DD'`, the window may wrap past
+31 December, a blank `cat_tree_from` means no tree), with presents under it from
+`cat_presents_from` (`'12-25'`). It is part of the room, not an animation: up
+day and night, through every scene.
+
+**Where it lives.** In `#cat_props_back`, behind the forecast text and behind
+her, but in nodes of its own: `Props.clear()` empties Props' pool at the start
+and end of every scene, and the tree must not blink out with it. 36% of the
+stage wide, its foot on her floor (98.6%), which puts its star at about 77% -
+just under the "Днём" forecast. The free corner is exactly that big.
+
+**The lights** twinkle in three groups from decor's own 4 fps timer, which
+writes one opacity per group. Not a CSS animation: that repaints at 60 fps on a
+phone that is on all day. The timer is off in the quiet hours (lights lit and
+still), while hidden, and out of season. After sunset the tree is redrawn
+darker, so the lights carry it.
+
+**Stepping aside.** A scene that puts up a backdrop of its own where the tree
+stands (the window in `frost_window` and `window_watch`, the desk) would be
+drawn over it. `Props.watch()` tells decor whenever scenery comes or goes, and
+`Props.backRects()` says where it is; the tree fades out while a non-flat
+backdrop overlaps it and comes back when Props is cleared. Flat things on the
+floor (snow, a drift, a patch of sun) do not count - snow in front of the stand
+is what snow does. Foreground props (a table, a sled) simply stand in front.
+
+**The New Year scene** brings its own tree and presents. With the room's up it
+must not stand a second one beside it, so those two beats are written
+`['unless', 'tree', 'prop', ...]` and `['unless', 'presents', 'prop', ...]`:
+`Beats.play()` skips an `unless` beat when `Decor.has(key)`, decided once as the
+scene is built.
+
+**Her Christmas clothes.** While the tree is up `cat.js` calls
+`Wardrobe.festive(true)` and decor puts the class `lili-xmas` on `<html>`. The
+wardrobe then puts her hat and scarf into every outfit (`festiveOf()`; the hat
+replaces a cap, and there is no scarf under the raincoat), and the class swaps
+what those two look like: `wWarmHat` and `wScarf` in `cat.svg` (and the
+`warmHat` and `tossScarf` props) carry `.xm-off` / `.xm-on` groups - a Santa
+hat with a fur cuff and a pom-pom, a red scarf with white stripes, a fringe and
+a bell. They are the same garments, not new ones, so every winter scene that
+takes her hat off, gives it to a snowman or loses her scarf works unchanged and
+shows the Christmas one. The `.xm-on` groups are `display:none` inline and the
+CSS that shows them is `!important`, so the studio, which has no such rule,
+never shows them.
+
+**Preview.** The test menu has CHRISTMAS ROOM: `Decor.preview()` puts it all up
+for ten minutes, whatever the date; pressed again it ends.
+
+`node tools/check-decor.js` covers the calendar (wrapping, blanks), the
+placement, the light timer in each state, stepping aside, the class, the
+preview, and the New Year scene with and without the room's tree.
+
+---
+
 ## Coordinates
 
 Stage-relative **percent**, everywhere. Not `vw`, not pixels.

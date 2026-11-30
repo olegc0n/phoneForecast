@@ -149,6 +149,8 @@ var cat_work_from     = '09:00';  var cat_work_to  = '18:00';
 var cat_work_weekdays = true;     // no desk on Saturday or Sunday
 var cat_lunch_from    = '13:00';  var cat_lunch_to = '14:00';
 var cat_birthday      = '11-07';  // 7 November
+var cat_tree_from     = '12-11';  var cat_tree_to = '01-08';   // the Christmas tree, and her Santa hat
+var cat_presents_from = '12-25';  // presents under the tree
 
 var cat_start_menu    = true;   // ask "forecast or test animations" on launch
 var cat_start_timeout = 15;     // sec, then it goes to the forecast by itself
@@ -580,6 +582,9 @@ Two things a scene can ask for beyond the list of beats:
 - `['also', verb, ...]` — runs a beat without moving the cursor, so the next one
   starts at the same moment: snow falling while she walks, a ball rolling while
   it grows.
+- `['unless', 'tree', verb, ...]` — skipped when the room already has one
+  (`'tree'` or `'presents'`, from `decor.js`), so the New Year scene does not
+  stand a second tree beside the one that is up all December.
 
 Then check it without a phone:
 

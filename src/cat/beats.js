@@ -1301,7 +1301,12 @@ var Beats = (function () {
 	 * ['also', verb, ...] runs a beat WITHOUT moving the cursor, so the next beat
 	 * starts at the same moment. It is the one way to overlap two things - snow
 	 * falling while she walks, a ball rolling while it grows - without writing a
-	 * new verb for every pair.                                                 */
+	 * new verb for every pair.
+	 *
+	 * ['unless', 'tree', verb, ...] runs the beat only when the room does not
+	 * already have one (decor.js: 'tree', 'presents'), so the New Year scene does
+	 * not stand a second tree next to the one that is up all December. Decided
+	 * once, here, as the scene is built: the room does not change mid-scene.  */
 	function play(list, alive, opts) {
 		var ctx = { t: 0, props: {}, timers: [], alive: alive, queue: [], made: [], late: [],
 		            live: !!(opts && opts.live), catX: Rig.get('world', 'x') || 0 };
@@ -1309,6 +1314,10 @@ var Beats = (function () {
 			var beat = list[i];
 			var hold = false;
 			if (beat[0] === 'also') { hold = true; beat = beat.slice(1); }
+			if (beat[0] === 'unless') {
+				if (typeof Decor !== 'undefined' && Decor.has(beat[1])) continue;
+				beat = beat.slice(2);
+			}
 			var verb = beat[0];
 			var fn = VERBS[verb === 'throw' ? 'throwIt' : verb];
 			if (!fn) continue;

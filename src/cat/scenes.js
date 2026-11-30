@@ -630,8 +630,11 @@ Scenes.add('newyear', {
 		 * just inside the top of the pile, and since the tree is scenery it draws
 		 * behind them: the presents sit in front of the trunk, which is where
 		 * presents sit. */
-		['prop', 'tree', 'tree', 2, 63, 34, 4],
-		['prop', 'gifts', 'gifts', 3, 86, 28, 9, 130 / 70],
+		/* From 11 December the room has its own tree, and from Christmas its own
+		 * presents (decor.js): then the scene brings neither, and she admires
+		 * those instead. They stand in the same corner, so the looks still land. */
+		['unless', 'tree', 'prop', 'tree', 'tree', 2, 63, 34, 4],
+		['unless', 'presents', 'prop', 'gifts', 'gifts', 3, 86, 28, 9, 130 / 70],
 		['prop', 'table', 'teaTable', 40, 89, 58, 9, 200 / 90],
 		['prop', 'fish', 'fish', 58, 89, 14, 9, 60 / 34],
 		['walkTo', 30],
@@ -641,8 +644,8 @@ Scenes.add('newyear', {
 		['outfit', 'cold'],
 		['wear', 'wPartyHat'],
 
-		/* the tree first */
-		['look', 16, 72],
+		/* the tree first - its middle, or the top of the room's smaller one */
+		['look', 17, 80],
 		['emote', 'happy'],
 		['wait', 1000],
 		['hop'],

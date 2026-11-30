@@ -32,6 +32,11 @@ var cat_work_weekdays = true;      //no desk on Saturday and Sunday
 var cat_lunch_from    = '13:00';
 var cat_lunch_to      = '14:00';
 var cat_birthday      = '11-07';   //'MM-DD' - Lili's birthday, 7 November
+/* The Christmas tree in her room (and her Santa hat): two weeks before 25 December
+   to a week after New Year. 'MM-DD', the window may wrap past 31 December. */
+var cat_tree_from     = '12-11';   //'' = no tree at all
+var cat_tree_to       = '01-08';
+var cat_presents_from = '12-25';   //presents under the tree from Christmas morning; '' = none
 var cat_test          = false;     //true = open the test menu at launch (dev)
 var cat_quiet_from    = '23:00';   //quiet hours: she sleeps, animation stops
 var cat_quiet_to      = '10:00';
@@ -69,6 +74,15 @@ var app_log           = true;      //trace everything to logcat: adb logcat -s L
 	top: 0;
 	width: 100%;
 	height: 100%;
+}
+/* Christmas (decor.js sets lili-xmas on <html> while the tree is up): her warm
+   hat becomes a Santa hat and her scarf a striped one. The Christmas groups are
+   display:none inline, so the studio, which has no such rule, never shows them. */
+.lili-xmas .xm-on {
+	display: inline !important;
+}
+.lili-xmas .xm-off {
+	display: none !important;
 }
 #cat_props_back div {
 	position: absolute;

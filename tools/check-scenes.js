@@ -272,6 +272,11 @@ function staticCheck(def) {
 		var b = beats[i];
 		if (!Array.isArray(b) || typeof b[0] !== 'string') { bad.push('beat ' + i + ' is not [verb, ...]'); continue; }
 		if (b[0] === 'also') b = b.slice(1);
+		/* ['unless', 'tree', verb, ...] - skipped when the room has one (decor.js) */
+		if (b[0] === 'unless') {
+			if (['tree', 'presents'].indexOf(b[1]) === -1) bad.push('beat ' + i + ' [unless]: the room has no "' + b[1] + '"');
+			b = b.slice(2);
+		}
 		var verb = b[0], a = b.slice(1);
 		var at = 'beat ' + i + ' [' + verb + ']';
 

@@ -54,6 +54,7 @@ var MODULES = [
 	'src/cat/wardrobe.js',
 	'src/cat/actions.js',
 	'src/cat/props.js',
+	'src/cat/decor.js',
 	'src/cat/beats.js',
 	'src/cat/scenes.js',
 	'src/cat/scenes-winter.js',

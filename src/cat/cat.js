@@ -50,6 +50,16 @@ var Cat = (function () {
 	 * dark, and then wore them to bed. Recomputing it from the sunrise and sunset
 	 * the payload already carries costs nothing, and means the outfit follows the
 	 * sky rather than the network.                                             */
+	/* The room's tree (decor.js): up or down by the date, darker after sunset,
+	 * its lights still while she sleeps. Every minute, on new weather, and when
+	 * she goes to sleep or wakes.                                            */
+	function room(date) {
+		if (typeof Decor === 'undefined') return;
+		date = date || new Date();
+		var w = wxNow(date);
+		Guard.run('decor', function () { Decor.update(date, !!(w && w.isNight), quiet); });
+	}
+
 	function wxNow(date) {
 		if (!wx) return null;
 		if (typeof wx.sunriseMin !== 'number' || typeof wx.sunsetMin !== 'number') return wx;
@@ -71,6 +81,10 @@ var Cat = (function () {
 		 * neither. Everything below decides what she SHOULD wear; this makes sure
 		 * she is actually wearing what the wardrobe thinks she is. */
 		Guard.run('wardrobe-sync', Wardrobe.sync);
+
+		/* while the room's tree is up, every outfit has her (Santa) hat and
+		 * (Christmas) scarf in it - see festiveOf() in wardrobe.js */
+		if (typeof Decor !== 'undefined') Wardrobe.festive(Decor.season(date || new Date()));
 
 		if (quiet) return;                    /* asleep: she wears nothing */
 
@@ -349,6 +363,7 @@ var Cat = (function () {
 			dress(new Date());                /* dressed again for the day */
 			schedule(2000);
 		}
+		room(new Date());
 	}
 
 	/* ---------------- touch ---------------- */
@@ -424,6 +439,7 @@ var Cat = (function () {
 			'<button class="wide" data-plan="1">TODAY&rsquo;S SCHEDULE</button>' +
 			'<button class="wide" data-act="sleep">SLEEP &mdash; quiet hours</button>' +
 			'<button class="wide" data-act="wake">WAKE UP</button>' +
+			(typeof Decor !== 'undefined' ? '<button class="wide" data-act="xmas">CHRISTMAS ROOM &mdash; tree, presents, Santa hat (10 min)</button>' : '') +
 			'<div id="cat_plan_slot"></div>' +
 			skyGroup();
 		for (var i = 0; i < list.length; i++) {
@@ -458,6 +474,17 @@ var Cat = (function () {
 				Guard.run('test-sky', function () {
 					if (typeof Sky !== 'undefined') Sky.preview(sky);
 					dress(new Date());
+					showMenu(false);
+				});
+				return;
+			}
+			if (act === 'xmas') {
+				/* the room as it will be from 11 December, for ten minutes; tap it
+				 * again to end it sooner. A tap anywhere brings the menu back. */
+				Guard.run('test-xmas', function () {
+					var now = new Date(), w = wxNow(now);
+					Decor.preview(now, !!(w && w.isNight), quiet);
+					dress(now);
 					showMenu(false);
 				});
 				return;
@@ -668,6 +695,7 @@ var Cat = (function () {
 		Anim.ambient(ambient);
 		layout();
 		Props.init();
+		if (typeof Decor !== 'undefined') Guard.run('decor-init', Decor.init);
 		bindTouch();
 		if (cat_debug) buildDebug();
 
@@ -686,6 +714,7 @@ var Cat = (function () {
 			/* The plan built at boot had no forecast at all. Once the first one
 			 * lands, rewrite the rest of the day with it. */
 			if (first) Guard.run('plan-first', function () { Plan.rebuildRest(new Date(), w); });
+			room(new Date());
 			Guard.run('wardrobe', function () { dress(new Date()); });
 			Guard.run('alive-weather', function () {
 				Alive.wind(w.wind, w.windAngle);
@@ -714,6 +743,7 @@ var Cat = (function () {
 
 		Bus.on('minute', function (m) {
 			Guard.run('minute', function () { setQuiet(inQuiet(m.date)); });
+			room(m.date);
 			Guard.run('dress', function () { dress(m.date); });
 			/* The 00:00 call is the one that matters: the date rolls over and a
 			 * fresh day gets written. The rest are no-ops. */
@@ -730,6 +760,7 @@ var Cat = (function () {
 		Guard.run('plan', function () { Plan.ensure(new Date(), wx); });
 		Anim.to('IDLE');
 		setQuiet(inQuiet(new Date()));
+		room(new Date());
 
 		/* Straight to the forecast. The chooser that used to be here asked a
 		 * question with one answer on a shelf, and asked it again on every power
