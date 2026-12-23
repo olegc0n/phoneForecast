@@ -11,7 +11,7 @@
  *   - the arc: where the sun or moon is at a given minute, day or night, which
  *     corner says what, before sunrise, after sunset, with no tomorrow
  *   - the moon's lit shape for moon_code 0, 4, 8, 12 (and its side)
- *   - Yandex icon code -> clouds, what falls and how hard, and the forcing rules
+ *   - icon code -> clouds, what falls and how hard, and the forcing rules
  *   - the windsock: finite, bounded, and straight from 7.7 m/s
  *   - no NaN, undefined or Infinity reaches an svg attribute or a canvas call,
  *     even fed nonsense
@@ -218,10 +218,17 @@ sandbox.window = sandbox;
 var ctx = vm.createContext(sandbox);
 var config = base.split('\n').filter(function (l) { return /^var [a-z_]+ *=/.test(l); }).join('\n');
 vm.runInContext(config, ctx, { filename: 'config' });
-['src/core/dom.js', 'src/core/weather.js', 'src/core/sky.js'].forEach(function (m) {
+['src/core/dom.js', 'src/core/i18n.js', 'src/core/wxsource.js', 'src/core/weather.js', 'src/core/sky.js'].forEach(function (m) {
 	vm.runInContext(read(m), ctx, { filename: m });
 });
 var Sky = sandbox.Sky, Weather = sandbox.Weather;
+/* The synthetic responses below are already in the page's shape; the adapter
+ * itself is check-weather.js's business, and one real response goes through it
+ * at the end of the loop tests. */
+var realAdapt = sandbox.WxSource.adapt;
+sandbox.WxSource.adapt = function (src, raw) { return JSON.parse(raw); };
+sandbox.place_lat = 52.52;
+sandbox.place_lon = 13.41;
 
 console.log('\n' + '='.repeat(66));
 console.log('the sky block - src/core/sky.js');
@@ -350,7 +357,7 @@ ok('no code, or nonsense: no lit part', Sky.moonPath(R, -1) === '' && Sky.moonPa
  *  icon code -> sky                                                  *
  * ================================================================== */
 
-section('Yandex icon code -> clouds, what falls, how hard');
+section('icon code -> clouds, what falls, how hard');
 
 function sc(code, cl) { var s = Sky.scene(code, cl); return s.cover + '/' + s.precip + '/' + s.level + (s.storm ? '/storm' : '') + (s.grey ? '/grey' : ''); }
 var CASES = [
@@ -451,7 +458,7 @@ ok('no data: the loop is off', Sky.status().mode === 'off');
 advance(1000);
 ok('  and nothing was scheduled', timers.length === 0);
 
-/* a Yandex-shaped response through the real weather.js */
+/* a response in the page's shape through the real weather.js */
 function response(code, cloudness, wind) {
 	var today = new FakeDate(), tom = new FakeDate(today.getTime() + 86400000);
 	function ymd(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
@@ -463,8 +470,11 @@ function response(code, cloudness, wind) {
 		]
 	};
 }
+function store(raw) {
+	sandbox.Store.setJSON('wx.raw.v2', { v: 2, t: FakeDate.now(), src: 'open-meteo', key: '52.5200,13.4100', lat: 52.52, lon: 13.41, raw: raw });
+}
 function paint(code, cloudness, wind) {
-	sandbox.Store.setJSON('wx.raw.v1', { t: FakeDate.now(), raw: JSON.stringify(response(code, cloudness, wind)) });
+	store(JSON.stringify(response(code, cloudness, wind)));
 	Weather.restore(new FakeDate(), FakeDate.now());
 }
 
@@ -741,6 +751,23 @@ ok('  after which every way in is a quiet no-op', !threw && Sky.status().mode ==
 /* ================================================================== *
  *  the rules                                                         *
  * ================================================================== */
+
+section('a real Open-Meteo response, through the real adapter');
+(function () {
+	sandbox.WxSource.adapt = realAdapt;
+	var raw = read('tools/fixtures/open-meteo-forecast-berlin.json'), body = JSON.parse(raw), was = offset;
+	/* only what weather.js hands over: the fault test above has switched the drawing off */
+	offset = body.hourly.time[12] * 1000 - REAL_NOW;
+	store(raw);
+	Weather.restore(new FakeDate(), FakeDate.now());
+	var s = Weather.sky(), d = s && Sky.pickDays(s.days, new FakeDate());
+	ok('its days carry sunrise, sunset and moon', !!(d && d.today && d.next && d.today.set > d.today.rise && d.today.moon >= 0),
+		d && d.today ? d.today.date + ' ' + d.today.rise + '-' + d.today.set + ' moon ' + d.today.moon : '');
+	var w = d && Sky.where(720, d), sc = s && Sky.scene(s.code, s.cloudness);
+	ok('  the sun is on the arc at noon', !!(w && w.day && w.f > 0 && w.f < 1), w ? w.f.toFixed(2) : '');
+	ok('  and its code makes a sky', !!(sc && ['clear', 'some', 'ovc'].indexOf(sc.cover) !== -1), s ? s.code + ' -> ' + sc.cover + ' ' + sc.precip : '');
+	offset = was;
+})();
 
 section('the rules');
 

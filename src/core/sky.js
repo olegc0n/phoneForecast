@@ -121,7 +121,7 @@ var Sky = (function () {
 			left: 'set', leftM: ps, right: 'rise', rightM: r };
 	}
 
-	/* The lit part of the moon, radius r, for Yandex's moon_code: 0 full,
+	/* The lit part of the moon, radius r, for the forecast's moon_code: 0 full,
 	 * 4 last quarter (left half lit), 8 new, 12 first quarter (right half lit).
 	 * Two half-ellipse arcs between the poles. '' for a new moon or no code. */
 	function moonPath(r, code) {
@@ -140,7 +140,7 @@ var Sky = (function () {
 	 *
 	 * Read off the icon code with the parser the cat already uses
 	 * (Weather.splitCode: sky skc|bkn|ovc, precip ra|sn|ra_sn, intensity -1|0|1,
-	 * thunder) and Yandex's cloudness (0, 0.25 .. 1).                          */
+	 * thunder) and the cloud cover, when the source has it.                    */
 	function bitsOf(code, cloudness) {
 		var b = (typeof Weather !== 'undefined' && Weather.splitCode)
 			? Weather.splitCode(code || '')

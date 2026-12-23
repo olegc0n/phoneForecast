@@ -10,7 +10,7 @@
  * empties its pool at the start and the end of every scene; the tree must not
  * blink out with it.
  *
- * WHERE IT STANDS. Its top stays under the "Днём" forecast: about 36% of the
+ * WHERE IT STANDS. Its top stays under the "afternoon" forecast: about 36% of the
  * stage wide, which makes it about 22% of the stage tall on a 16:9 phone, from
  * roughly 77% down to her floor. The free corner is exactly that big.
  *
