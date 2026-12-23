@@ -813,6 +813,8 @@ head('E. Built - wallpaper.html and the Android manifest');
 		check(/^var cat_build = '[^']+';$/m.test(BUILT), 'the build stamp is there');
 		var banners = MODULES.filter(function (m) { return BUILT.indexOf('/* ==================== ' + m + ' ') === -1; });
 		check(!banners.length, 'every module in the wallpaper list is in the page', banners.join(', '));
+		check(/\.lili-xmas \.xm-on\s*\{\s*display: inline !important/.test(BUILT) && /\.lili-xmas \.xm-off\s*\{\s*display: none !important/.test(BUILT),
+			'the Christmas rules came along: a Santa hat and a striped scarf while the tree is up');
 		var scripts = [], re = /<script>([\s\S]*?)<\/script>/g, m;
 		while ((m = re.exec(BUILT))) scripts.push(m[1]);
 		var syntax = [];

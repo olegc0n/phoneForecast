@@ -8,7 +8,8 @@
  * and config, and four markers that this fills in from the shared sources.
  *
  *   <!--INJECT:CAT_CONFIG-->   the cat_* / app_* lines of src/informer.base.html
- *   <!--INJECT:CAT_CSS-->      every #cat_ rule in src/informer.base.html
+ *   <!--INJECT:CAT_CSS-->      every #cat_ rule in src/informer.base.html, and the
+ *                              Christmas ones (.lili-xmas, .xm_lights: decor.js)
  *   <!--INJECT:CAT_SVG-->      src/cat/cat.svg, sized to fill its box
  *   <!--INJECT:JS-->           every module in tools/wallpaper-modules.js, in order
  *
@@ -87,6 +88,20 @@ function catCss() {
 	['#cat_stage', '#cat_holder', '#cat_props div'].forEach(function (s) {
 		if (selectors.indexOf(s) === -1) die('CAT_CSS: no "' + s + '" rule in src/informer.base.html');
 	});
+	/* Christmas is dressed by class, not by id: without these the tree would
+	 * stand there and she would still wear her everyday hat and scarf. */
+	styles.join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/[^{}]*\{[^}]*\}/g, function (rule) {
+		var sel = rule.slice(0, rule.indexOf('{'));
+		if (/#cat_/.test(sel) || !/\.lili-xmas|\.xm_lights/.test(sel)) return rule;
+		rules.push(rule.trim());
+		selectors.push(sel.replace(/\s+/g, ' ').trim());
+		return rule;
+	});
+	if (exists('src/cat/decor.js')) {
+		['.lili-xmas .xm-on', '.lili-xmas .xm-off'].forEach(function (s) {
+			if (selectors.indexOf(s) === -1) die('CAT_CSS: no "' + s + '" rule in src/informer.base.html');
+		});
+	}
 	return rules.join('\n');
 }
 
