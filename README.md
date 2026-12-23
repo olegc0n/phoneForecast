@@ -13,9 +13,9 @@ her face, ginger-rimmed ears, big amber eyes and a mint-green vest with a crysta
 button. The photograph she was drawn from is not in the repository.
 
 <p align="center">
-  <img src="docs/images/lili-weather.jpg" width="300" alt="Lili Weather: a large clock, the date and the forecast, with Lili the cat playing with a toy mouse">
+  <img src="https://raw.githubusercontent.com/olegc0n/phoneForecast/main/docs/images/lili-weather-1.1.0.png" width="300" alt="Lili Weather 1.1.0: a large clock, the date, the animated sky and the forecast, with Lili and her Christmas tree">
   &nbsp;&nbsp;
-  <img src="docs/images/lili-wallpaper.jpg" width="300" alt="Lili Wallpaper: Lili tangled in yarn on an Android home screen, under the icons">
+  <img src="https://raw.githubusercontent.com/olegc0n/phoneForecast/main/docs/images/lili-wallpaper-1.1.0.png" width="300" alt="Lili Wallpaper 1.1.0: Lili in a Santa hat beside her Christmas tree on an Android home screen">
 </p>
 <p align="center">
   <b>Lili Weather</b>: the full display with a free forecast, no key needed (branch <code>free-forecast</code>)<br>
