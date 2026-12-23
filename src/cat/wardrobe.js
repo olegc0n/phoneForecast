@@ -20,6 +20,7 @@ var Wardrobe = (function () {
 
 	var worn = { head: null, eyes: null, neck: null, body: null, hand: null };
 	var current = '';
+	var festive = false;         /* Christmas: decor.js decides, cat.js tells us */
 
 	/* ---- the outfits ---- */
 
@@ -48,8 +49,9 @@ var Wardrobe = (function () {
 	function outfitFor(wx) {
 		if (!wx) return 'plain';
 
-		/* precipitation wins over temperature: wet is wet */
-		if (wx.precip === 'ra' || wx.precip === 'ra_sn') return 'rain';
+		/* precipitation wins over temperature: wet is wet. A thunderstorm counts
+		 * as rain even when the code names no rain - the sky draws it pouring. */
+		if (wx.precip === 'ra' || wx.precip === 'ra_sn' || (wx.isThunder && wx.precip !== 'sn')) return 'rain';
 		if (wx.precip === 'sn') return 'snow';
 
 		if (wx.temp !== null && wx.temp <= COLD) return 'cold';
@@ -61,6 +63,20 @@ var Wardrobe = (function () {
 		}
 		if (wx.wind > 11) return 'windy';
 		return 'plain';
+	}
+
+	/* AT CHRISTMAS every outfit has her hat and scarf on, whatever the weather -
+	 * and while the tree is up (decor.js puts lili-xmas on <html>) cat.svg draws
+	 * those two as a Santa hat and a striped scarf with a bell. They are the same
+	 * garments, not new ones, so every winter scene that takes her hat off or
+	 * loses her scarf works unchanged. The hat takes the place of a cap; under
+	 * the raincoat there is no scarf, its collar is already there.            */
+	function festiveOf(outfit) {
+		var o = {};
+		for (var k in outfit) o[k] = outfit[k];
+		o.head = 'wWarmHat';
+		if (!o.body) o.neck = 'wScarf';
+		return o;
 	}
 
 	/* ---- wearing things ---- */
@@ -112,6 +128,7 @@ var Wardrobe = (function () {
 	function set(name, delay) {
 		var outfit = OUTFITS[name];
 		if (!outfit) return;
+		if (festive) outfit = festiveOf(outfit);
 		current = name;
 
 		for (var slot in worn) {
@@ -167,6 +184,8 @@ var Wardrobe = (function () {
 		bare: bare,
 		sync: sync,
 		forWeather: forWeather,
+		festive: function (on) { festive = !!on; },
+		isFestive: function () { return festive; },
 		outfitFor: outfitFor,
 		current: function () { return current; },
 		wearing: function (slot) { return worn[slot]; },

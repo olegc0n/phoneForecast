@@ -207,6 +207,36 @@ all.forEach(function (g) {
 	check('reachable: ' + g.replace(/^w/, ''), !!reachable[g], reachable[g] || 'NO OUTFIT USES IT');
 });
 
+/* ---------------------------------------------------------------- Christmas
+ *
+ * While the room's tree is up (decor.js) every outfit has her hat and scarf in
+ * it - cat.svg draws them as a Santa hat and a striped scarf with a bell. The
+ * hat replaces a cap; under the raincoat there is no scarf.                 */
+console.log('\nChristmas: hat and scarf, whatever the weather');
+function sorted() { flush(); var o = []; for (var k in visible) if (visible[k]) o.push(k.replace(/^w/, '')); return o.sort().join(' + ') || 'nothing'; }
+W.festive(true);
+[
+	['freezing -10',      wx({ temp: -10 }),                     'Scarf + WarmHat'],
+	['mild +5',           wx({ temp: 5 }),                       'Scarf + WarmHat'],
+	['night +3',          wx({ temp: 3, isNight: true }),        'Scarf + WarmHat'],
+	['raining',           wx({ temp: 4, precip: 'ra' }),         'Coat + Umbrella + WarmHat'],
+	['snowing',           wx({ temp: -3, precip: 'sn' }),        'Scarf + WarmHat'],
+	['windy 14',          wx({ temp: 2, wind: 14 }),             'Scarf + WarmHat'],
+	['a freak 17 and clear', wx({ temp: 17, sky: 'skc' }),       'Scarf + Sunglasses + WarmHat']
+].forEach(function (row) {
+	visible = {}; W.bare(); visible = {};
+	W.forWeather(row[1]);
+	check(row[0], sorted() === row[2], sorted());
+});
+visible = {}; W.bare(); visible = {};
+W.set('cold'); W.wear('wPartyHat');
+check('a scene\'s party hat still goes on (New Year)', sorted() === 'PartyHat + Scarf', sorted());
+W.festive(false);
+visible = {}; W.bare(); visible = {};
+W.forWeather(wx({ temp: 5 }));
+check('after the season, +5 is her vest again', sorted() === 'nothing', sorted());
+check('isFestive() follows festive()', W.isFestive() === false);
+
 console.log('\n' + '='.repeat(70));
 console.log(pass + ' passed, ' + fail + ' failed');
 console.log('='.repeat(70) + '\n');

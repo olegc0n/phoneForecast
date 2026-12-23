@@ -14,6 +14,7 @@ var Props = (function () {
 	var backPool = [];
 	var live = {};
 	var seq = 0;
+	var watchers = [];           /* told when scenery comes and goes (decor.js) */
 
 	var ART = {
 
@@ -515,6 +516,12 @@ var Props = (function () {
 			'<path d="M4,10 C14,2 24,16 34,8 C40,3 45,7 44,13 C42,19 34,14 28,18 ' +
 			'C20,23 10,19 4,16 Z" fill="#C85A6E" stroke="#A64354" stroke-width="2"/>' +
 			'<path d="M10,9 V15 M20,12 V19 M32,10 V16" stroke="#A64354" stroke-width="1.4" opacity="0.5"/>' +
+			/* the Christmas scarf (decor.js), when that is the one she dropped */
+			'<g class="xm-on" style="display:none">' +
+			'<path d="M4,10 C14,2 24,16 34,8 C40,3 45,7 44,13 C42,19 34,14 28,18 ' +
+			'C20,23 10,19 4,16 Z" fill="#C8302F" stroke="#8E2020" stroke-width="2"/>' +
+			'<path d="M10,9 V15 M20,12 V19 M32,10 V16" stroke="#F8F4EC" stroke-width="3"/>' +
+			'</g>' +
 			'</svg>',
 
 		tossCoat:
@@ -797,9 +804,17 @@ var Props = (function () {
 		 * the garment in the rig, so it is recognisably the one she was wearing. */
 		warmHat:
 			'<svg viewBox="-40 -110 80 60">' +
+			'<g class="xm-off">' +
 			'<path d="M-33,-63 C-33,-85 -17,-96 0,-96 C17,-96 33,-85 33,-63 Z" fill="#C85A6E" stroke="#A64354" stroke-width="2"/>' +
 			'<path d="M-36,-64 C-12,-70 12,-70 36,-64 C36,-56 30,-53 22,-54 C8,-57 -8,-57 -22,-54 C-30,-53 -36,-56 -36,-64 Z" fill="#E0788A" stroke="#A64354" stroke-width="2"/>' +
 			'<circle cx="0" cy="-100" r="8" fill="#F6E2C4" stroke="#D9BE96" stroke-width="1.6"/>' +
+			'</g>' +
+			/* and the Santa hat she wears instead at Christmas, as in cat.svg */
+			'<g class="xm-on" style="display:none">' +
+			'<path d="M-31,-63 C-30,-84 -16,-99 2,-101 C16,-103 28,-96 32,-84 C29,-86 25,-87 21,-84 C25,-78 29,-71 30,-63 Z" fill="#D63C3C" stroke="#A12A2A" stroke-width="2"/>' +
+			'<path d="M-36,-64 C-12,-70 12,-70 36,-64 C36,-56 30,-53 22,-54 C8,-57 -8,-57 -22,-54 C-30,-53 -36,-56 -36,-64 Z" fill="#F8F4EC" stroke="#D3CABA" stroke-width="2"/>' +
+			'<circle cx="31" cy="-81" r="7" fill="#F8F4EC" stroke="#D3CABA" stroke-width="1.6"/>' +
+			'</g>' +
 			'</svg>',
 
 		/* ---- ice ---- */
@@ -1150,11 +1165,33 @@ var Props = (function () {
 		rec.node.style.opacity = '0';
 		rec.node.style.zIndex = (z === undefined ? 4 : z);
 		rec.node.setAttribute('data-prop', name);
+		rec.back = z !== undefined && z < 5;
 
 		live[name] = rec;
 		Rig.register(name, rec.node, 'dom');
 		Rig.set(name, 'o', 0);
+		if (rec.back) tell();
 		return name;
+	}
+
+	/* The room's tree (decor.js) steps aside for a scene's own backdrop, so it
+	 * has to hear when one is put up and when it is gone again.             */
+	function tell() {
+		for (var i = 0; i < watchers.length; i++) {
+			try { watchers[i](); } catch (e) {}
+		}
+	}
+
+	/* where the live scenery is, in screen px - only what this pool put there */
+	function backRects() {
+		var out = [];
+		for (var name in live) {
+			var rec = live[name];
+			if (!rec.back || !rec.node.innerHTML) continue;
+			var r = rec.node.getBoundingClientRect();
+			if (r.right > r.left && r.bottom > r.top) out.push(r);
+		}
+		return out;
 	}
 
 	/* move a live prop to a new anchor without disturbing its tweened transform */
@@ -1173,6 +1210,7 @@ var Props = (function () {
 		rec.busy = false;
 		Rig.unregister(name);
 		delete live[name];
+		if (rec.back) tell();
 	}
 
 	function clear() {
@@ -1189,6 +1227,7 @@ var Props = (function () {
 			backPool[i].node.innerHTML = '';
 		}
 		Rig.clearDynamic();
+		tell();
 	}
 
 	return {
@@ -1197,6 +1236,9 @@ var Props = (function () {
 		anchor: anchor,
 		drop: drop,
 		clear: clear,
+		watch: function (fn) { watchers.push(fn); },
+		backRects: backRects,
+		art: function (name) { return ART[name] || ''; },
 		names: function () { var k = [], n; for (n in ART) k.push(n); return k; }
 	};
 })();
