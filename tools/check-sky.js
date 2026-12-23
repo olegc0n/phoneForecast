@@ -493,6 +493,8 @@ ok('  sun on the arc, left corner sunrise, right sunset',
 var sunT = ELS.sky_sun.attrs.transform, fNoon = (720 - RISE) / (SET - RISE), pN = Sky.onArc(fNoon);
 ok('  the sun sits where where() says', sunT === 'translate(' + pN.x.toFixed(2) + ',' + pN.y.toFixed(2) + ')', sunT);
 ok('  two clouds in the svg, each with its twin a screen behind', ELS.sky_clouds.children.length === 4, ELS.sky_clouds.children.length + ' uses');
+ok('  every cloud says its own size (WebView 69 ignores the symbol\'s)', ELS.sky_clouds.children.every(function (u) {
+	return u.attrs.width === '40' && u.attrs.height === '20'; }));
 ok('  the canvases stay hidden: nothing to draw', back.style.display !== 'block' && front.style.display !== 'block');
 
 /* One cloud: its twin starts in on the left as it starts out on the right.

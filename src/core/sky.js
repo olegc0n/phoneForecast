@@ -414,6 +414,10 @@ var Sky = (function () {
 		var u = mk('use', {}, g);
 		try { u.setAttributeNS(XLINK, 'xlink:href', '#sky_cloud'); } catch (e) {}
 		u.setAttribute('href', '#sky_cloud');
+		/* said here, not only on the <symbol>: WebView 69 ignores a symbol's own
+		 * width and height, takes 100% and draws every cloud 2.5 times too big */
+		u.setAttribute('width', '40');
+		u.setAttribute('height', '20');
 		return u;
 	}
 
