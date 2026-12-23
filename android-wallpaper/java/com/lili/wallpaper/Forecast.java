@@ -454,7 +454,7 @@ final class Forecast {
         }
     }
 
-    /** "Lili/1.0.0 (+https://github.com/olegc0n/phoneForecast)" */
+    /** "Lili/<version> (+https://github.com/olegc0n/phoneForecast)" */
     static String userAgent(Context context) {
         if (agent == null) {
             String v = "0";

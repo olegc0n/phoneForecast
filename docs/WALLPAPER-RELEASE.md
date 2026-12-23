@@ -1,6 +1,17 @@
-<!-- Release title "Lili Wallpaper 1.0.0", tag wallpaper-v1.0.0, asset lili-wallpaper-1.0.0.apk -->
+<!-- Release title "Lili Wallpaper 1.1.0", tag wallpaper-v1.1.0, asset lili-wallpaper-1.1.0.apk -->
 
-# Lili Wallpaper 1.0.0
+# Lili Wallpaper 1.1.0 (pre-release)
+
+This is a **pre-release**. Version 1.1.0 was tested on the Android 8 emulator, not yet on a real phone. Feedback is welcome in Issues.
+
+## What's new in 1.1.0
+
+- **Christmas.** From 11 December to 8 January a small decorated tree with twinkling lights stands beside Lili, with presents under it from 25 December, and she wears a Santa hat and a striped scarf.
+- **Less work for the phone.** What moves is now drawn in layers of its own, instead of redrawing the picture around it every frame.
+
+It installs over 1.0.0 as an update and keeps your settings.
+
+## What it is
 
 Lili is a small animated cat who lives on your phone's home screen.
 
@@ -24,7 +35,7 @@ When the wallpaper is out of sight (screen off, or an app in front) she pauses c
 
 ## Install
 
-1. Download `lili-wallpaper-1.0.0.apk` from this release on your phone.
+1. Download `lili-wallpaper-1.1.0.apk` from this release on your phone.
 2. Open it. Android asks you to allow installs from this source (your browser or file manager). Allow it for this one install. You can turn it off again afterwards.
 3. Play Protect may warn that the app comes from an unknown developer. This is expected for apps that aren't on Google Play. Tap **More details**, then **Install anyway**.
 
@@ -70,7 +81,7 @@ In Lili's settings, under **Weather**:
 - **Real weather** is on once a place is set. Switch it off and she goes back to a made-up sky, and Lili doesn't use the internet at all.
 - A line says when the weather was last updated and where from, for example "Updated 14:05 · Open-Meteo", or "No data yet".
 
-**What is sent.** Only your place's coordinates: rounded to 2 decimals (about 1 km) for Open-Meteo, and to 4 for MET Norway, which is asked only if Open-Meteo can't answer. When you search, the city name you typed goes to Open-Meteo's place search. Every request is over HTTPS and names the app ("Lili/1.0.0" and a link to this project), which MET Norway requires. No account, no API key, no identifier of you or your phone. **Use my location** asks Android's own location service where you are, and Android's geocoder for the place's name, if your phone has one (otherwise she calls it "My location" with its coordinates); The place is stored on your phone, and only the rounded coordinates above are sent.
+**What is sent.** Only your place's coordinates: rounded to 2 decimals (about 1 km) for Open-Meteo, and to 4 for MET Norway, which is asked only if Open-Meteo can't answer. When you search, the city name you typed goes to Open-Meteo's place search. Every request is over HTTPS and names the app ("Lili/1.1.0" and a link to this project), which MET Norway requires. No account, no API key, no identifier of you or your phone. **Use my location** asks Android's own location service where you are, and Android's geocoder for the place's name, if your phone has one (otherwise she calls it "My location" with its coordinates); The place is stored on your phone, and only the rounded coordinates above are sent.
 
 **How often.** When you set a place or switch Real weather on; when the home screen comes back into view and the weather is over 2 hours old; and every 3 hours in the background, with a network. Never more than once every 30 minutes, and less often after a failure (30 minutes, 1 hour, then 3 hours). The last forecast is kept on the phone, so restarting costs nothing, and it's used for up to 48 hours; after that, a made-up sky until the next update.
 
@@ -113,5 +124,5 @@ A still picture of Lili for the lock screen was built and tested on Huawei, wher
 ## Checksum
 
 ```
-SHA-256  <filled in from build-wallpaper-apk.ps1 -Release>  lili-wallpaper-1.0.0.apk
+SHA-256  <filled in from build-wallpaper-apk.ps1 -Release>  lili-wallpaper-1.1.0.apk
 ```

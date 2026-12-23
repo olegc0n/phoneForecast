@@ -687,8 +687,8 @@ On the real G4 Plus, after step 8: frame rate with `wall_edge_fade` on and off
 
 `docs/WALLPAPER-RELEASE.md` (rewrite of the draft):
 
-- Title "Lili Wallpaper 1.0.0"; APK `lili-wallpaper-1.0.0.apk`; tag
-  `wallpaper-v1.0.0`.
+- Title "Lili Wallpaper <version>"; APK `lili-wallpaper-<version>.apk`; tag
+  `wallpaper-v<version>`, the version from `android-wallpaper/VERSION`.
 - What it is: live wallpaper, own photo or preset, size and height, random
   animation when you come back to the screen, sleeps 23:00 to 07:00, pauses
   completely when not visible. No network. (Since section 8 also: the three
